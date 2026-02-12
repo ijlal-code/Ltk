@@ -1,15 +1,14 @@
 <?php
 
-use App\Http\Controllers\LtkController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LtkController;
 
-// Pastikan route ini ada di dalam middleware auth jika ingin diproteksi login
-// Route::middleware(['auth'])->group(function () {
+Route::get('/', function () {
+    return redirect()->route('ltk.index');
+});
 
-    // Route untuk Download PDF (Penting: taruh sebelum resource)
-    Route::get('ltk/{id}/pdf', [LtkController::class, 'downloadPDF'])->name('ltk.pdf');
+// Route untuk Download PDF (Letakkan SEBELUM resource route)
+Route::get('ltk/{id}/pdf', [LtkController::class, 'downloadPDF'])->name('ltk.pdf');
 
-    // Route Resource standar (index, create, store, dll)
-    Route::resource('ltk', LtkController::class);
-
-// });
+// Route Resource utama LTK (index, create, store, dll)
+Route::resource('ltk', LtkController::class);
