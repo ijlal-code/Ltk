@@ -18,6 +18,8 @@ class Ltk extends Model
         'lab_17025_klausul', 'iso_50001_klausul', 'smkp_minerba_elemen', 'iso_37001_elemen',
         'akar_penyebab', 'tindakan_perbaikan', 'auditee_nama', 'target_penyelesaian',
         'verifikasi_tindakan', 'status', 'kategori_temuan', 'tanggal_verifikasi',
+        'verifikator_nama',
+        'verifikator_inisial',
         'dilanjutkan_ke_ltk_no',
     ];
 

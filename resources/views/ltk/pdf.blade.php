@@ -106,7 +106,8 @@
         <td style="width:70%;" class="field-tindakan">{{ $ltk->tindakan_perbaikan }}</td>
         <td style="width:30%;">
             <div class="box-auditee">
-                <strong>Auditee :</strong><br>
+                <strong>Auditee :</strong> {{ $ltk->auditee_nama }}<br>
+                
                 <strong>Paraf / Inisial :</strong><br>
                 <strong>Tgl. Selesai :</strong> {{ \Carbon\Carbon::parse($ltk->target_penyelesaian)->format('d-m-Y') }}
             </div>
@@ -144,9 +145,11 @@
         <td style="width:65%;"></td>
         <td style="width:35%;">
             <div class="box-paraf">
-                <strong>Penerbit :</strong><br>
-                <strong>Paraf :</strong><br>
-                <strong>Inisial :</strong> {{ $ltk->inisial_auditor }}
+                <strong>Penerbit :</strong> {{ $ltk->verifikator_nama ?? $ltk->penerbit_1 }}<br>
+                
+                <strong>Paraf :</strong><br> 
+                
+                <strong>Inisial :</strong> {{ $ltk->verifikator_inisial ?? $ltk->inisial_auditor }}
             </div>
         </td>
     </tr>

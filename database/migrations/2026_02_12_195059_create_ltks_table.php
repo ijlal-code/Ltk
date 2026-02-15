@@ -53,6 +53,8 @@ return new class extends Migration
             $table->string('status')->default('Lanjut');
             $table->string('kategori_temuan')->nullable();
             $table->date('tanggal_verifikasi')->nullable();
+            $table->string('verifikator_nama')->nullable();    // Untuk Penerbit di verifikasi
+        $table->string('verifikator_inisial')->nullable(); // Untuk Inisial di verifikasi
             
             $table->string('dilanjutkan_ke_ltk_no')->nullable();
 

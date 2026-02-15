@@ -143,7 +143,8 @@
                     </div>
                 </div>
 
-                <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">V. Verifikasi</h6>
+                <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">V. Verifikasi (Opsional Saat Awal)</h6>
+                
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label class="form-label">Status Temuan</label>
@@ -162,10 +163,31 @@
                         </select>
                     </div>
                 </div>
+
                 <div class="mb-3">
                     <label class="form-label">Komentar Verifikasi</label>
                     <textarea name="verifikasi_tindakan" class="form-control" rows="2"></textarea>
                 </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Tanggal Verifikasi</label>
+                        <input type="date" name="tanggal_verifikasi" class="form-control">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Penerbit (Verifikator)</label>
+                        <input type="text" name="verifikator_nama" class="form-control" placeholder="Nama Verifikator">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border p-2 text-center bg-light rounded mb-1">
+                            <small class="text-muted d-block mb-1">Paraf</small>
+                            <span class="text-secondary fw-bold" style="font-size: 0.8rem;">(Tanda Tangan Manual)</span>
+                        </div>
+                        <label class="form-label small mt-1">Inisial</label>
+                        <input type="text" name="verifikator_inisial" class="form-control form-control-sm" placeholder="Contoh: ADT">
+                    </div>
+                </div>
+
                 <div class="mb-3">
                     <label class="form-label">Dilanjutkan ke LTK No (Jika ada)</label>
                     <input type="text" name="dilanjutkan_ke_ltk_no" class="form-control">
