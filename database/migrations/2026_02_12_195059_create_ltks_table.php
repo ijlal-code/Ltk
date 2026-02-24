@@ -57,6 +57,9 @@ return new class extends Migration
         $table->string('verifikator_inisial')->nullable(); // Untuk Inisial di verifikasi
             
             $table->string('dilanjutkan_ke_ltk_no')->nullable();
+            $table->string('paraf_auditor')->nullable();
+$table->string('paraf_auditee')->nullable();
+$table->string('paraf_penerbit')->nullable();
 
             $table->timestamps();
         });

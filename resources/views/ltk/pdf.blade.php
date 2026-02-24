@@ -17,8 +17,12 @@
         .field-akarmasalah { min-height: 40px; }
         .field-tindakan { min-height: 55px; }
         .field-verifikasi { min-height: 30px; }
-        .box-paraf, .box-auditee { border: 1.5px solid #000; padding: 6px; font-size: 8pt; }
+        /* Box dibuat rata kiri agar barisannya rapi dan sejajar */
+        .box-paraf, .box-auditee { border: 1.5px solid #000; padding: 4px 6px; font-size: 8pt; text-align: left; line-height: 1.4; }
         .ref-line { padding: 3px 0; font-size: 8pt; }
+        
+        /* Gambar dibuat kecil setinggi teks (sekitar 20px) dan disejajarkan ke tengah secara vertikal */
+        .img-paraf { max-height: 20px; vertical-align: middle; margin-left: 4px; }
     </style>
 </head>
 <body>
@@ -77,8 +81,15 @@
         </td>
         <td style="width:30%;">
             <div class="box-paraf">
-                <strong>Paraf Auditor :</strong><br><br>
-                <strong>Inisial :</strong> {{ $ltk->inisial_auditor }}
+                <div style="margin-bottom: 4px;">
+                    <strong>Paraf Auditor :</strong> 
+                    @if($ltk->paraf_auditor && file_exists(storage_path('app/public/' . $ltk->paraf_auditor)))
+                        <img src="{{ storage_path('app/public/' . $ltk->paraf_auditor) }}" class="img-paraf" alt="Paraf">
+                    @endif
+                </div>
+                <div>
+                    <strong>Inisial :</strong> {{ $ltk->inisial_auditor }}
+                </div>
             </div>
         </td>
     </tr>
@@ -90,7 +101,7 @@
     <tr><td class="ref-line">SMK3            : elemen, {{ $ltk->smk3_elemen }}</td></tr>
     <tr><td class="ref-line">ISO 45001:2018  : klausal, {{ $ltk->iso_45001_klausul }}</td></tr>
     <tr><td class="ref-line">LAB 17025:2017  : klausal, {{ $ltk->lab_17025_klausul }}</td></tr>
-    <tr><td class="ref-line">ISO 50001:2018 : klausal, {{ $ltk->iso_50001_klausul }}</td></tr>
+    <tr><td class="ref-line">ISO 50001:2018  : klausal, {{ $ltk->iso_50001_klausul }}</td></tr>
     <tr><td class="ref-line">SMKP Minerba    : elemen, {{ $ltk->smkp_minerba_elemen }}</td></tr>
     <tr><td class="ref-line">ISO 37001:2016  : elemen, {{ $ltk->iso_37001_elemen }}</td></tr>
 </table>
@@ -106,10 +117,20 @@
         <td style="width:70%;" class="field-tindakan">{{ $ltk->tindakan_perbaikan }}</td>
         <td style="width:30%;">
             <div class="box-auditee">
-                <strong>Auditee :</strong> {{ $ltk->auditee_nama }}<br>
+                <div style="margin-bottom: 2px;">
+                    <strong>Auditee :</strong> {{ $ltk->auditee_nama }}
+                </div>
                 
-                <strong>Paraf / Inisial :</strong><br>
-                <strong>Tgl. Selesai :</strong> {{ \Carbon\Carbon::parse($ltk->target_penyelesaian)->format('d-m-Y') }}
+                <div style="margin-bottom: 2px;">
+                    <strong>Paraf / Inisial :</strong>
+                    @if($ltk->paraf_auditee && file_exists(storage_path('app/public/' . $ltk->paraf_auditee)))
+                        <img src="{{ storage_path('app/public/' . $ltk->paraf_auditee) }}" class="img-paraf" alt="Paraf">
+                    @endif
+                </div>
+
+                <div>
+                    <strong>Tgl. Selesai :</strong> {{ \Carbon\Carbon::parse($ltk->target_penyelesaian)->format('d-m-Y') }}
+                </div>
             </div>
         </td>
     </tr>
@@ -145,11 +166,20 @@
         <td style="width:65%;"></td>
         <td style="width:35%;">
             <div class="box-paraf">
-                <strong>Penerbit :</strong> {{ $ltk->verifikator_nama ?? $ltk->penerbit_1 }}<br>
+                <div style="margin-bottom: 2px;">
+                    <strong>Penerbit :</strong> {{ $ltk->verifikator_nama ?? $ltk->penerbit_1 }}
+                </div>
                 
-                <strong>Paraf :</strong><br> 
+                <div style="margin-bottom: 2px;">
+                    <strong>Paraf :</strong> 
+                    @if($ltk->paraf_penerbit && file_exists(storage_path('app/public/' . $ltk->paraf_penerbit)))
+                        <img src="{{ storage_path('app/public/' . $ltk->paraf_penerbit) }}" class="img-paraf" alt="Paraf">
+                    @endif
+                </div>
                 
-                <strong>Inisial :</strong> {{ $ltk->verifikator_inisial ?? $ltk->inisial_auditor }}
+                <div>
+                    <strong>Inisial :</strong> {{ $ltk->verifikator_inisial ?? $ltk->inisial_auditor }}
+                </div>
             </div>
         </td>
     </tr>

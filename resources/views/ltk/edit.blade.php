@@ -7,9 +7,11 @@
             <h5 class="mb-0">Edit LKT: {{ $ltk->nomor_lkt }}</h5>
         </div>
         <div class="card-body">
-            <form action="{{ route('ltk.update', $ltk->id) }}" method="POST">
+            <form action="{{ route('ltk.update', $ltk->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                @method('PUT') <h6 class="text-primary border-bottom pb-2 mb-3">I. Identitas & Sumber</h6>
+                @method('PUT') 
+                
+                <h6 class="text-primary border-bottom pb-2 mb-3">I. Identitas & Sumber</h6>
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label class="form-label fw-bold">Nomor LKT</label>
@@ -81,9 +83,38 @@
                         <input type="text" name="bukti_objektif" class="form-control" value="{{ old('bukti_objektif', $ltk->bukti_objektif) }}">
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Inisial Auditor</label>
-                    <input type="text" name="inisial_auditor" class="form-control" style="width: 150px;" value="{{ old('inisial_auditor', $ltk->inisial_auditor) }}">
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Inisial Auditor</label>
+                        <input type="text" name="inisial_auditor" class="form-control" style="width: 150px;" value="{{ old('inisial_auditor', $ltk->inisial_auditor) }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Paraf Auditor</label>
+                        
+                        @if($ltk->paraf_auditor)
+                            <div class="mb-2 p-2 border rounded bg-white text-center" style="width: max-content;">
+                                <small class="text-success d-block mb-1">Paraf Saat Ini:</small>
+                                <img src="{{ asset('storage/' . $ltk->paraf_auditor) }}" alt="Paraf Auditor" style="max-height: 80px;">
+                            </div>
+                        @endif
+
+                        <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
+                        <ul class="nav nav-pills mb-2" id="pills-tab-auditor" role="tablist">
+                            <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-auditor" type="button">Gambar</button></li>
+                            <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditor" type="button">Upload</button></li>
+                        </ul>
+                        <div class="tab-content border rounded p-2 bg-light">
+                            <div class="tab-pane fade show active" id="draw-auditor" role="tabpanel">
+                                <canvas id="canvas-auditor" class="border rounded bg-white w-100" style="height:150px;"></canvas>
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearPad('auditor')">Hapus Coretan</button>
+                                <input type="hidden" name="paraf_auditor_base64" id="base64-auditor">
+                            </div>
+                            <div class="tab-pane fade" id="upload-auditor" role="tabpanel">
+                                <input type="file" name="paraf_auditor_file" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">III. Referensi (Klausul/Elemen)</h6>
@@ -141,6 +172,34 @@
                         <input type="date" name="target_penyelesaian" class="form-control" value="{{ old('target_penyelesaian', $ltk->target_penyelesaian->format('Y-m-d')) }}" required>
                     </div>
                 </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Paraf Auditee</label>
+
+                        @if($ltk->paraf_auditee)
+                            <div class="mb-2 p-2 border rounded bg-white text-center" style="width: max-content;">
+                                <small class="text-success d-block mb-1">Paraf Saat Ini:</small>
+                                <img src="{{ asset('storage/' . $ltk->paraf_auditee) }}" alt="Paraf Auditee" style="max-height: 80px;">
+                            </div>
+                        @endif
+
+                        <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
+                        <ul class="nav nav-pills mb-2" id="pills-tab-auditee" role="tablist">
+                            <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-auditee" type="button">Gambar</button></li>
+                            <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditee" type="button">Upload</button></li>
+                        </ul>
+                        <div class="tab-content border rounded p-2 bg-light">
+                            <div class="tab-pane fade show active" id="draw-auditee" role="tabpanel">
+                                <canvas id="canvas-auditee" class="border rounded bg-white w-100" style="height:150px;"></canvas>
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearPad('auditee')">Hapus Coretan</button>
+                                <input type="hidden" name="paraf_auditee_base64" id="base64-auditee">
+                            </div>
+                            <div class="tab-pane fade" id="upload-auditee" role="tabpanel">
+                                <input type="file" name="paraf_auditee_file" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">V. Verifikasi</h6>
                 <div class="row mb-3">
@@ -171,17 +230,38 @@
                         <label class="form-label fw-bold">Tanggal Verifikasi</label>
                         <input type="date" name="tanggal_verifikasi" class="form-control" value="{{ old('tanggal_verifikasi', optional($ltk->tanggal_verifikasi)->format('Y-m-d')) }}">
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label class="form-label fw-bold">Penerbit (Verifikator)</label>
                         <input type="text" name="verifikator_nama" class="form-control" value="{{ old('verifikator_nama', $ltk->verifikator_nama) }}">
-                    </div>
-                    <div class="col-md-3">
-                         <div class="border p-2 text-center bg-light rounded mb-1">
-                            <small class="text-muted d-block mb-1">Paraf</small>
-                            <span class="text-secondary fw-bold" style="font-size: 0.8rem;">(Manual)</span>
-                        </div>
-                        <label class="form-label small mt-1">Inisial</label>
+                        
+                        <label class="form-label small mt-2">Inisial Verifikator</label>
                         <input type="text" name="verifikator_inisial" class="form-control form-control-sm" value="{{ old('verifikator_inisial', $ltk->verifikator_inisial) }}">
+                    </div>
+                    <div class="col-md-4">
+                         <label class="form-label fw-bold">Paraf Penerbit</label>
+
+                        @if($ltk->paraf_penerbit)
+                            <div class="mb-2 p-2 border rounded bg-white text-center" style="width: max-content;">
+                                <small class="text-success d-block mb-1">Paraf Saat Ini:</small>
+                                <img src="{{ asset('storage/' . $ltk->paraf_penerbit) }}" alt="Paraf Penerbit" style="max-height: 80px;">
+                            </div>
+                        @endif
+
+                        <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
+                        <ul class="nav nav-pills mb-2" id="pills-tab-penerbit" role="tablist">
+                            <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-penerbit" type="button">Gambar</button></li>
+                            <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-penerbit" type="button">Upload</button></li>
+                        </ul>
+                        <div class="tab-content border rounded p-2 bg-light">
+                            <div class="tab-pane fade show active" id="draw-penerbit" role="tabpanel">
+                                <canvas id="canvas-penerbit" class="border rounded bg-white w-100" style="height:150px;"></canvas>
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearPad('penerbit')">Hapus Coretan</button>
+                                <input type="hidden" name="paraf_penerbit_base64" id="base64-penerbit">
+                            </div>
+                            <div class="tab-pane fade" id="upload-penerbit" role="tabpanel">
+                                <input type="file" name="paraf_penerbit_file" class="form-control" accept="image/*">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -198,4 +278,38 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const roles = ['auditor', 'auditee', 'penerbit']; 
+        const pads = {};
+
+        roles.forEach(role => {
+            const canvas = document.getElementById('canvas-' + role);
+            if(canvas) {
+                // Resize canvas to fix drawing coordinate offset
+                const ratio =  Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+
+                pads[role] = new SignaturePad(canvas);
+                
+                // Simpan ke input hidden setiap selesai menggores
+                pads[role].addEventListener("endStroke", () => {
+                    document.getElementById('base64-' + role).value = pads[role].toDataURL();
+                });
+            }
+        });
+
+        // Buat fungsi global clear pad
+        window.clearPad = function(role) {
+            if(pads[role]) {
+                pads[role].clear();
+                document.getElementById('base64-' + role).value = "";
+            }
+        }
+    });
+</script>
 @endsection

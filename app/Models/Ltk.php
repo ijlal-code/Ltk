@@ -21,6 +21,9 @@ class Ltk extends Model
         'verifikator_nama',
         'verifikator_inisial',
         'dilanjutkan_ke_ltk_no',
+        'paraf_auditor', 
+        'paraf_auditee',
+         'paraf_penerbit',
     ];
 
     protected $casts = [

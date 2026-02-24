@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Ltk;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LtkController extends Controller
 {
@@ -54,7 +56,17 @@ class LtkController extends Controller
             'verifikator_nama' => 'nullable|string',
             'verifikator_inisial' => 'nullable|string',
             'dilanjutkan_ke_ltk_no' => 'nullable|string',
+            
+            // Validasi file gambar paraf (jika diupload via file)
+            'paraf_auditor_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'paraf_auditee_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'paraf_penerbit_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
+
+        // Proses penyimpanan paraf (Auditor, Auditee, Penerbit)
+        $validatedData['paraf_auditor'] = $this->processSignature($request, 'paraf_auditor');
+        $validatedData['paraf_auditee'] = $this->processSignature($request, 'paraf_auditee');
+        $validatedData['paraf_penerbit'] = $this->processSignature($request, 'paraf_penerbit');
 
         Ltk::create($validatedData);
 
@@ -118,7 +130,17 @@ class LtkController extends Controller
             'verifikator_inisial' => 'nullable|string',
             
             'dilanjutkan_ke_ltk_no' => 'nullable|string',
+
+            // Validasi file gambar paraf (jika diupload via file)
+            'paraf_auditor_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'paraf_auditee_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'paraf_penerbit_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
+
+        // Proses update penyimpanan paraf (timpa jika ada yang baru diupload/digambar)
+        $validatedData['paraf_auditor'] = $this->processSignature($request, 'paraf_auditor', $ltk->paraf_auditor);
+        $validatedData['paraf_auditee'] = $this->processSignature($request, 'paraf_auditee', $ltk->paraf_auditee);
+        $validatedData['paraf_penerbit'] = $this->processSignature($request, 'paraf_penerbit', $ltk->paraf_penerbit);
 
         $ltk->update($validatedData);
 
@@ -131,6 +153,12 @@ class LtkController extends Controller
     public function destroy($id)
     {
         $ltk = Ltk::findOrFail($id);
+
+        // Hapus file fisik gambar paraf dari storage jika ada
+        if ($ltk->paraf_auditor) Storage::disk('public')->delete($ltk->paraf_auditor);
+        if ($ltk->paraf_auditee) Storage::disk('public')->delete($ltk->paraf_auditee);
+        if ($ltk->paraf_penerbit) Storage::disk('public')->delete($ltk->paraf_penerbit);
+
         $ltk->delete();
 
         return redirect()->route('ltk.index')->with('success', 'LKT Berhasil dihapus.');
@@ -142,5 +170,48 @@ class LtkController extends Controller
         $pdf = Pdf::loadView('ltk.pdf', compact('ltk'));
         $pdf->setPaper('a4', 'portrait');
         return $pdf->download('LKT-' . $ltk->nomor_lkt . '.pdf');
+    }
+
+    /**
+     * Fungsi helper untuk memproses gambar/canvas dari input form
+     */
+    private function processSignature(Request $request, $fieldName, $existingPath = null)
+    {
+        // 1. Jika pengguna mengupload file gambar dari tab 'Upload'
+        if ($request->hasFile($fieldName . '_file')) {
+            // Hapus file lama jika ada agar tidak menumpuk di storage
+            if ($existingPath) {
+                Storage::disk('public')->delete($existingPath);
+            }
+            // Simpan gambar baru ke folder storage/app/public/signatures
+            return $request->file($fieldName . '_file')->store('signatures', 'public');
+        }
+
+        // 2. Jika pengguna menggambar langsung dari tab 'Gambar' (dikirim via canvas base64)
+        if ($request->filled($fieldName . '_base64')) {
+            $base64_image = $request->input($fieldName . '_base64');
+            
+            // Validasi format string base64 untuk image
+            if (preg_match('/^data:image\/(\w+);base64,/', $base64_image)) {
+                // Hilangkan header data:image/png;base64,
+                $data = substr($base64_image, strpos($base64_image, ',') + 1);
+                $data = base64_decode($data);
+                
+                // Beri nama unik agar tidak terjadi bentrok nama
+                $fileName = 'signatures/' . Str::uuid() . '.png';
+                
+                Storage::disk('public')->put($fileName, $data);
+                
+                // Hapus file lama jika ada
+                if ($existingPath) {
+                    Storage::disk('public')->delete($existingPath);
+                }
+                
+                return $fileName;
+            }
+        }
+
+        // Jika tidak ada update baik dari file upload maupun canvas, biarkan path lama
+        return $existingPath;
     }
 }
