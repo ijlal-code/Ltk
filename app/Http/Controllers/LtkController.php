@@ -18,10 +18,33 @@ class LtkController extends Controller
         return view('ltk.index', compact('ltks', 'isAdmin'));
     }
 
+   // 1. TAMBAHKAN FUNGSI INI (Bisa diletakkan di bawah function index)
+    private function getJumlahPenerbit()
+    {
+        if (Storage::disk('local')->exists('settings.json')) {
+            $settings = json_decode(Storage::disk('local')->get('settings.json'), true);
+            return $settings['jumlah_penerbit'] ?? 3;
+        }
+        return 3; // Default 3 jika file pengaturan belum ada
+    }
+
+    // 2. UBAH FUNCTION CREATE MENJADI SEPERTI INI
     public function create(Request $request)
     {
         $isAdmin = $request->is('admin*');
-        return view('ltk.create', compact('isAdmin'));
+        $jumlahPenerbit = $this->getJumlahPenerbit(); // Ambil jumlah penerbit
+        
+        return view('ltk.create', compact('isAdmin', 'jumlahPenerbit'));
+    }
+
+    // 3. UBAH FUNCTION EDIT MENJADI SEPERTI INI
+    public function edit(Request $request, $id)
+    {
+        $isAdmin = $request->is('admin*');
+        $ltk = Ltk::findOrFail($id);
+        $jumlahPenerbit = $this->getJumlahPenerbit(); // Ambil jumlah penerbit
+        
+        return view('ltk.edit', compact('ltk', 'isAdmin', 'jumlahPenerbit'));
     }
 
     public function store(Request $request)
@@ -93,15 +116,15 @@ class LtkController extends Controller
         return redirect()->route('ltk.index')->with('success', 'LKT Berhasil dibuat dan disimpan.');
     }
 
-    /**
-     * Menampilkan Form Edit
-     */
-    public function edit(Request $request, $id)
-    {
-        $isAdmin = $request->is('admin*');
-        $ltk = Ltk::findOrFail($id);
-        return view('ltk.edit', compact('ltk', 'isAdmin'));
-    }
+    // /**
+    //  * Menampilkan Form Edit
+    //  */
+    // public function edit(Request $request, $id)
+    // {
+    //     $isAdmin = $request->is('admin*');
+    //     $ltk = Ltk::findOrFail($id);
+    //     return view('ltk.edit', compact('ltk', 'isAdmin'));
+    // }
 
     /**
      * Update Data ke Database

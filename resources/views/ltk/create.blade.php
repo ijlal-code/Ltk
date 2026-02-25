@@ -25,24 +25,18 @@
                     </div>
                 </div>
 
-                <div class="row mb-3" id="penerbit-container">
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 1</label>
-                        <input type="text" name="penerbit_1" class="form-control">
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 2</label>
-                        <input type="text" name="penerbit_2" class="form-control">
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 3</label>
-                        <input type="text" name="penerbit_3" class="form-control">
-                    </div>
+                <div class="row mb-3">
+                    @for($i = 1; $i <= $jumlahPenerbit; $i++)
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label text-{{ $i > 3 ? 'primary' : 'dark' }}">Penerbit {{ $i }}</label>
+                            @if($i <= 3)
+                                <input type="text" name="penerbit_{{ $i }}" class="form-control">
+                            @else
+                                <input type="text" name="penerbit_tambahan[]" class="form-control">
+                            @endif
+                        </div>
+                    @endfor
                 </div>
-                
-                @if(isset($isAdmin) && $isAdmin)
-                    <button type="button" class="btn btn-sm btn-outline-primary mb-4" onclick="tambahPenerbit()">+ Tambah Penerbit Lainnya</button>
-                @endif
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">Sumber Temuan</label>
@@ -297,19 +291,5 @@
             }
         }
     });
-
-    // JS Untuk Fitur Tambah Penerbit Dinamis (Admin)
-    let penerbitCount = 3;
-    function tambahPenerbit() {
-        penerbitCount++;
-        const container = document.getElementById('penerbit-container');
-        const div = document.createElement('div');
-        div.className = 'col-md-4 mb-2';
-        div.innerHTML = `
-            <label class="form-label text-primary">Penerbit ${penerbitCount}</label>
-            <input type="text" name="penerbit_tambahan[]" class="form-control" placeholder="Penerbit tambahan">
-        `;
-        container.appendChild(div);
-    }
 </script>
 @endsection

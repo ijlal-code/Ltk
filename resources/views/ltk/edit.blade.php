@@ -26,33 +26,26 @@
                     </div>
                 </div>
 
-                <div class="row mb-3" id="penerbit-container">
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 1</label>
-                        <input type="text" name="penerbit_1" class="form-control" value="{{ old('penerbit_1', $ltk->penerbit_1) }}">
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 2</label>
-                        <input type="text" name="penerbit_2" class="form-control" value="{{ old('penerbit_2', $ltk->penerbit_2) }}">
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label class="form-label">Penerbit 3</label>
-                        <input type="text" name="penerbit_3" class="form-control" value="{{ old('penerbit_3', $ltk->penerbit_3) }}">
-                    </div>
-
-                    @if(is_array($ltk->penerbit_tambahan))
-                        @foreach($ltk->penerbit_tambahan as $index => $tambahan)
-                            <div class="col-md-4 mb-2">
-                                <label class="form-label text-primary">Penerbit {{ $index + 4 }}</label>
-                                <input type="text" name="penerbit_tambahan[]" class="form-control" value="{{ $tambahan }}">
-                            </div>
-                        @endforeach
-                    @endif
+                <div class="row mb-3">
+                    @for($i = 1; $i <= $jumlahPenerbit; $i++)
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label text-{{ $i > 3 ? 'primary' : 'dark' }}">Penerbit {{ $i }}</label>
+                            
+                            @if($i <= 3)
+                                @php $fieldName = 'penerbit_'.$i; @endphp
+                                <input type="text" name="{{ $fieldName }}" class="form-control" value="{{ old($fieldName, $ltk->$fieldName) }}">
+                            @else
+                                @php 
+                                    $tambahanIndex = $i - 4; // Mengambil indeks array, krn dimulai dr penerbit ke-4 (index 0)
+                                    $val = is_array($ltk->penerbit_tambahan) && isset($ltk->penerbit_tambahan[$tambahanIndex]) 
+                                            ? $ltk->penerbit_tambahan[$tambahanIndex] 
+                                            : '';
+                                @endphp
+                                <input type="text" name="penerbit_tambahan[]" class="form-control" value="{{ old('penerbit_tambahan.'.$tambahanIndex, $val) }}">
+                            @endif
+                        </div>
+                    @endfor
                 </div>
-
-                @if(isset($isAdmin) && $isAdmin)
-                    <button type="button" class="btn btn-sm btn-outline-primary mb-4" onclick="tambahPenerbit()">+ Tambah Penerbit Lainnya</button>
-                @endif
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">Sumber Temuan</label>
@@ -332,19 +325,5 @@
             }
         }
     });
-
-    // JS Untuk Fitur Tambah Penerbit Dinamis (Admin)
-    let penerbitCount = {{ is_array($ltk->penerbit_tambahan) ? count($ltk->penerbit_tambahan) + 3 : 3 }};
-    function tambahPenerbit() {
-        penerbitCount++;
-        const container = document.getElementById('penerbit-container');
-        const div = document.createElement('div');
-        div.className = 'col-md-4 mb-2';
-        div.innerHTML = `
-            <label class="form-label text-primary">Penerbit ${penerbitCount}</label>
-            <input type="text" name="penerbit_tambahan[]" class="form-control" placeholder="Penerbit tambahan">
-        `;
-        container.appendChild(div);
-    }
 </script>
 @endsection

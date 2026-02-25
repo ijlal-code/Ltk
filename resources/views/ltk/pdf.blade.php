@@ -47,6 +47,14 @@
                         : 1. {{ $ltk->penerbit_1 }}<br>
                         : 2. {{ $ltk->penerbit_2 }}<br>
                         : 3. {{ $ltk->penerbit_3 }}
+                        
+                        @if(is_array($ltk->penerbit_tambahan))
+                            @foreach($ltk->penerbit_tambahan as $index => $tambahan)
+                                @if(!empty($tambahan))
+                                    <br>: {{ $index + 4 }}. {{ $tambahan }}
+                                @endif
+                            @endforeach
+                        @endif
                     </td>
                 </tr>
                 <tr><td style="border:none;">Kepada</td><td style="border:none;">: {{ $ltk->kepada }}</td></tr>
@@ -129,7 +137,7 @@
                 </div>
 
                 <div>
-                    <strong>Tgl. Selesai :</strong> {{ \Carbon\Carbon::parse($ltk->target_penyelesaian)->format('d-m-Y') }}
+                    <strong>Tgl. Selesai :</strong> {{ $ltk->target_penyelesaian ? \Carbon\Carbon::parse($ltk->target_penyelesaian)->format('d-m-Y') : '' }}
                 </div>
             </div>
         </td>
