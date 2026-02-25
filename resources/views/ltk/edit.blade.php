@@ -3,11 +3,14 @@
 @section('content')
 <div class="container py-4">
     <div class="card shadow-sm">
-        <div class="card-header bg-warning text-dark">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Edit LKT: {{ $ltk->nomor_lkt }}</h5>
+            @if(isset($isAdmin) && $isAdmin)
+                <span class="badge bg-danger">Mode Admin</span>
+            @endif
         </div>
         <div class="card-body">
-            <form action="{{ route('ltk.update', $ltk->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ (isset($isAdmin) && $isAdmin) ? route('admin.ltk.update', $ltk->id) : route('ltk.update', $ltk->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT') 
                 
@@ -19,24 +22,37 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold">Tanggal Laporan</label>
-                        <input type="date" name="tanggal" class="form-control" value="{{ old('tanggal', $ltk->tanggal->format('Y-m-d')) }}" required>
+                        <input type="date" name="tanggal" class="form-control" value="{{ old('tanggal', optional($ltk->tanggal)->format('Y-m-d')) }}" required>
                     </div>
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-4">
+                <div class="row mb-3" id="penerbit-container">
+                    <div class="col-md-4 mb-2">
                         <label class="form-label">Penerbit 1</label>
                         <input type="text" name="penerbit_1" class="form-control" value="{{ old('penerbit_1', $ltk->penerbit_1) }}">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4 mb-2">
                         <label class="form-label">Penerbit 2</label>
                         <input type="text" name="penerbit_2" class="form-control" value="{{ old('penerbit_2', $ltk->penerbit_2) }}">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4 mb-2">
                         <label class="form-label">Penerbit 3</label>
                         <input type="text" name="penerbit_3" class="form-control" value="{{ old('penerbit_3', $ltk->penerbit_3) }}">
                     </div>
+
+                    @if(is_array($ltk->penerbit_tambahan))
+                        @foreach($ltk->penerbit_tambahan as $index => $tambahan)
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label text-primary">Penerbit {{ $index + 4 }}</label>
+                                <input type="text" name="penerbit_tambahan[]" class="form-control" value="{{ $tambahan }}">
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
+
+                @if(isset($isAdmin) && $isAdmin)
+                    <button type="button" class="btn btn-sm btn-outline-primary mb-4" onclick="tambahPenerbit()">+ Tambah Penerbit Lainnya</button>
+                @endif
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">Sumber Temuan</label>
@@ -153,49 +169,56 @@
                     </div>
                 </div>
 
-                <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">IV. Analisa & Tindakan</h6>
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Akar Masalah (Root Cause)</label>
-                    <textarea name="akar_penyebab" class="form-control" rows="2" required>{{ old('akar_penyebab', $ltk->akar_penyebab) }}</textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Rencana Tindakan Perbaikan</label>
-                    <textarea name="tindakan_perbaikan" class="form-control" rows="2" required>{{ old('tindakan_perbaikan', $ltk->tindakan_perbaikan) }}</textarea>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Nama Auditee / Penanggung Jawab</label>
-                        <input type="text" name="auditee_nama" class="form-control" value="{{ old('auditee_nama', $ltk->auditee_nama) }}">
+                <div class="card border-warning mb-4 shadow-sm mt-4">
+                    <div class="card-header bg-warning text-dark fw-bold d-flex justify-content-between align-items-center">
+                        <span>IV. Analisa & Tindakan</span>
+                        <span class="badge bg-danger fs-6"><i class="bi bi-pencil-square"></i> Diisi/Diedit oleh Auditee</span>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Target Penyelesaian</label>
-                        <input type="date" name="target_penyelesaian" class="form-control" value="{{ old('target_penyelesaian', $ltk->target_penyelesaian->format('Y-m-d')) }}" required>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Paraf Auditee</label>
-
-                        @if($ltk->paraf_auditee)
-                            <div class="mb-2 p-2 border rounded bg-white text-center" style="width: max-content;">
-                                <small class="text-success d-block mb-1">Paraf Saat Ini:</small>
-                                <img src="{{ asset('storage/' . $ltk->paraf_auditee) }}" alt="Paraf Auditee" style="max-height: 80px;">
+                    <div class="card-body bg-light">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Akar Masalah (Root Cause)</label>
+                            <textarea name="akar_penyebab" class="form-control" rows="2">{{ old('akar_penyebab', $ltk->akar_penyebab) }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rencana Tindakan Perbaikan</label>
+                            <textarea name="tindakan_perbaikan" class="form-control" rows="2">{{ old('tindakan_perbaikan', $ltk->tindakan_perbaikan) }}</textarea>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nama Auditee / Penanggung Jawab</label>
+                                <input type="text" name="auditee_nama" class="form-control" value="{{ old('auditee_nama', $ltk->auditee_nama) }}">
                             </div>
-                        @endif
-
-                        <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
-                        <ul class="nav nav-pills mb-2" id="pills-tab-auditee" role="tablist">
-                            <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-auditee" type="button">Gambar</button></li>
-                            <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditee" type="button">Upload</button></li>
-                        </ul>
-                        <div class="tab-content border rounded p-2 bg-light">
-                            <div class="tab-pane fade show active" id="draw-auditee" role="tabpanel">
-                                <canvas id="canvas-auditee" class="border rounded bg-white w-100" style="height:150px;"></canvas>
-                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearPad('auditee')">Hapus Coretan</button>
-                                <input type="hidden" name="paraf_auditee_base64" id="base64-auditee">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Target Penyelesaian</label>
+                                <input type="date" name="target_penyelesaian" class="form-control" value="{{ old('target_penyelesaian', optional($ltk->target_penyelesaian)->format('Y-m-d')) }}">
                             </div>
-                            <div class="tab-pane fade" id="upload-auditee" role="tabpanel">
-                                <input type="file" name="paraf_auditee_file" class="form-control" accept="image/*">
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Paraf Auditee</label>
+
+                                @if($ltk->paraf_auditee)
+                                    <div class="mb-2 p-2 border rounded bg-white text-center" style="width: max-content;">
+                                        <small class="text-success d-block mb-1">Paraf Saat Ini:</small>
+                                        <img src="{{ asset('storage/' . $ltk->paraf_auditee) }}" alt="Paraf Auditee" style="max-height: 80px;">
+                                    </div>
+                                @endif
+
+                                <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
+                                <ul class="nav nav-pills mb-2" id="pills-tab-auditee" role="tablist">
+                                    <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-auditee" type="button">Gambar</button></li>
+                                    <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditee" type="button">Upload</button></li>
+                                </ul>
+                                <div class="tab-content border rounded p-2 bg-white">
+                                    <div class="tab-pane fade show active" id="draw-auditee" role="tabpanel">
+                                        <canvas id="canvas-auditee" class="border rounded bg-light w-100" style="height:150px;"></canvas>
+                                        <button type="button" class="btn btn-sm btn-danger mt-2" onclick="clearPad('auditee')">Hapus Coretan</button>
+                                        <input type="hidden" name="paraf_auditee_base64" id="base64-auditee">
+                                    </div>
+                                    <div class="tab-pane fade" id="upload-auditee" role="tabpanel">
+                                        <input type="file" name="paraf_auditee_file" class="form-control" accept="image/*">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -271,7 +294,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a href="{{ route('ltk.index') }}" class="btn btn-secondary">Batal</a>
+                    <a href="{{ (isset($isAdmin) && $isAdmin) ? route('admin.ltk.index') : route('ltk.index') }}" class="btn btn-secondary">Batal</a>
                     <button type="submit" class="btn btn-primary px-4">Update Data</button>
                 </div>
             </form>
@@ -281,6 +304,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 <script>
+    // JS Untuk Signature Pad
     document.addEventListener("DOMContentLoaded", function() {
         const roles = ['auditor', 'auditee', 'penerbit']; 
         const pads = {};
@@ -288,7 +312,6 @@
         roles.forEach(role => {
             const canvas = document.getElementById('canvas-' + role);
             if(canvas) {
-                // Resize canvas to fix drawing coordinate offset
                 const ratio =  Math.max(window.devicePixelRatio || 1, 1);
                 canvas.width = canvas.offsetWidth * ratio;
                 canvas.height = canvas.offsetHeight * ratio;
@@ -296,14 +319,12 @@
 
                 pads[role] = new SignaturePad(canvas);
                 
-                // Simpan ke input hidden setiap selesai menggores
                 pads[role].addEventListener("endStroke", () => {
                     document.getElementById('base64-' + role).value = pads[role].toDataURL();
                 });
             }
         });
 
-        // Buat fungsi global clear pad
         window.clearPad = function(role) {
             if(pads[role]) {
                 pads[role].clear();
@@ -311,5 +332,19 @@
             }
         }
     });
+
+    // JS Untuk Fitur Tambah Penerbit Dinamis (Admin)
+    let penerbitCount = {{ is_array($ltk->penerbit_tambahan) ? count($ltk->penerbit_tambahan) + 3 : 3 }};
+    function tambahPenerbit() {
+        penerbitCount++;
+        const container = document.getElementById('penerbit-container');
+        const div = document.createElement('div');
+        div.className = 'col-md-4 mb-2';
+        div.innerHTML = `
+            <label class="form-label text-primary">Penerbit ${penerbitCount}</label>
+            <input type="text" name="penerbit_tambahan[]" class="form-control" placeholder="Penerbit tambahan">
+        `;
+        container.appendChild(div);
+    }
 </script>
 @endsection

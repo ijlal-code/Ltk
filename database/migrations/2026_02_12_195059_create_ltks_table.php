@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('penerbit_1')->nullable();
             $table->string('penerbit_2')->nullable();
             $table->string('penerbit_3')->nullable();
+            $table->json('penerbit_tambahan')->nullable(); // TAMBAHAN: untuk penerbit 4, 5, dst (admin)
             
             // --- SUMBER ---
             $table->string('sumber')->nullable(); 
@@ -43,10 +44,10 @@ return new class extends Migration
             $table->string('iso_37001_elemen')->nullable();
             
             // --- ANALISA & TINDAKAN ---
-            $table->text('akar_penyebab');
-            $table->text('tindakan_perbaikan');
-            $table->string('auditee_nama')->nullable();
-            $table->date('target_penyelesaian');
+            $table->text('akar_penyebab')->nullable();
+            $table->text('tindakan_perbaikan')->nullable();
+            $table->string('auditee_nama')->nullable()->nullable();
+            $table->date('target_penyelesaian')->nullable();
             
             // --- VERIFIKASI ---
             $table->text('verifikasi_tindakan')->nullable();

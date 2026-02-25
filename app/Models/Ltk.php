@@ -10,7 +10,7 @@ class Ltk extends Model
     use HasFactory;
 
     protected $fillable = [
-        'nomor_lkt', 'tanggal', 'penerbit_1', 'penerbit_2', 'penerbit_3',
+        'nomor_lkt', 'tanggal', 'penerbit_1', 'penerbit_2', 'penerbit_3','penerbit_tambahan',
         'sumber', 'sumber_lainnya_text',
         'kepada', 'unit_kerja',
         'ketidaksesuaian', 'lokasi', 'bukti_objektif', 'inisial_auditor',
@@ -24,12 +24,14 @@ class Ltk extends Model
         'paraf_auditor', 
         'paraf_auditee',
          'paraf_penerbit',
+         
     ];
 
     protected $casts = [
         'tanggal' => 'date',
         'target_penyelesaian' => 'date',
         'tanggal_verifikasi' => 'date',
+        'penerbit_tambahan' => 'array', // Tambahkan ini agar otomatis dikonversi jadi array
     ];
 
     // CATATAN: Hapus fungsi di bawah jika Anda belum memindahkan Model Sp2a

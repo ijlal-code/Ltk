@@ -10,31 +10,44 @@ use Illuminate\Support\Str;
 
 class LtkController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        // Cek apakah diakses dari URL /admin/...
+        $isAdmin = $request->is('admin*');
         $ltks = Ltk::latest()->get(); 
-        return view('ltk.index', compact('ltks'));
+        return view('ltk.index', compact('ltks', 'isAdmin'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('ltk.create');
+        $isAdmin = $request->is('admin*');
+        return view('ltk.create', compact('isAdmin'));
     }
 
     public function store(Request $request)
     {
+        $isAdmin = $request->is('admin*');
+        
         $validatedData = $request->validate([
             'nomor_lkt' => 'required|unique:ltks,nomor_lkt',
             'tanggal' => 'required|date',
             'kepada' => 'required|string',
             'unit_kerja' => 'required|string',
             'ketidaksesuaian' => 'required|string',
-            'akar_penyebab' => 'required|string',
-            'tindakan_perbaikan' => 'required|string',
-            'target_penyelesaian' => 'required|date',
+            
+            // Dibuat nullable agar bisa dikosongkan (diisi oleh Auditee nantinya)
+            'akar_penyebab' => 'nullable|string',
+            'tindakan_perbaikan' => 'nullable|string',
+            'target_penyelesaian' => 'nullable|date',
+            
             'penerbit_1' => 'nullable|string',
             'penerbit_2' => 'nullable|string',
             'penerbit_3' => 'nullable|string',
+            
+            // Validasi untuk fitur penambahan penerbit (Admin)
+            'penerbit_tambahan' => 'nullable|array',
+            'penerbit_tambahan.*' => 'nullable|string',
+            
             'sumber' => 'nullable|string',
             'sumber_lainnya_text' => 'nullable|string',
             'lokasi' => 'nullable|string',
@@ -63,6 +76,9 @@ class LtkController extends Controller
             'paraf_penerbit_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
+        // Simpan array penerbit tambahan jika ada
+        $validatedData['penerbit_tambahan'] = $request->penerbit_tambahan ?? null;
+
         // Proses penyimpanan paraf (Auditor, Auditee, Penerbit)
         $validatedData['paraf_auditor'] = $this->processSignature($request, 'paraf_auditor');
         $validatedData['paraf_auditee'] = $this->processSignature($request, 'paraf_auditee');
@@ -70,16 +86,21 @@ class LtkController extends Controller
 
         Ltk::create($validatedData);
 
+        // Redirect disesuaikan apakah admin atau bukan
+        if ($isAdmin) {
+            return redirect()->route('admin.ltk.index')->with('success', 'LKT Berhasil dibuat dan disimpan (Mode Admin).');
+        }
         return redirect()->route('ltk.index')->with('success', 'LKT Berhasil dibuat dan disimpan.');
     }
 
     /**
      * Menampilkan Form Edit
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
+        $isAdmin = $request->is('admin*');
         $ltk = Ltk::findOrFail($id);
-        return view('ltk.edit', compact('ltk'));
+        return view('ltk.edit', compact('ltk', 'isAdmin'));
     }
 
     /**
@@ -87,6 +108,7 @@ class LtkController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $isAdmin = $request->is('admin*');
         $ltk = Ltk::findOrFail($id);
 
         $validatedData = $request->validate([
@@ -97,13 +119,19 @@ class LtkController extends Controller
             'unit_kerja' => 'required|string',
             
             'ketidaksesuaian' => 'required|string',
-            'akar_penyebab' => 'required|string',
-            'tindakan_perbaikan' => 'required|string',
-            'target_penyelesaian' => 'required|date',
+            
+            // Dibuat nullable agar bisa dikosongkan/diupdate nanti
+            'akar_penyebab' => 'nullable|string',
+            'tindakan_perbaikan' => 'nullable|string',
+            'target_penyelesaian' => 'nullable|date',
 
             'penerbit_1' => 'nullable|string',
             'penerbit_2' => 'nullable|string',
             'penerbit_3' => 'nullable|string',
+            
+            // Validasi untuk fitur penambahan penerbit (Admin)
+            'penerbit_tambahan' => 'nullable|array',
+            'penerbit_tambahan.*' => 'nullable|string',
             
             'sumber' => 'nullable|string',
             'sumber_lainnya_text' => 'nullable|string',
@@ -137,6 +165,9 @@ class LtkController extends Controller
             'paraf_penerbit_file' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
+        // Simpan array penerbit tambahan jika ada
+        $validatedData['penerbit_tambahan'] = $request->penerbit_tambahan ?? null;
+
         // Proses update penyimpanan paraf (timpa jika ada yang baru diupload/digambar)
         $validatedData['paraf_auditor'] = $this->processSignature($request, 'paraf_auditor', $ltk->paraf_auditor);
         $validatedData['paraf_auditee'] = $this->processSignature($request, 'paraf_auditee', $ltk->paraf_auditee);
@@ -144,14 +175,18 @@ class LtkController extends Controller
 
         $ltk->update($validatedData);
 
+        if ($isAdmin) {
+            return redirect()->route('admin.ltk.index')->with('success', 'LKT Berhasil diperbarui (Mode Admin).');
+        }
         return redirect()->route('ltk.index')->with('success', 'LKT Berhasil diperbarui.');
     }
 
     /**
      * Hapus Data
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        $isAdmin = $request->is('admin*');
         $ltk = Ltk::findOrFail($id);
 
         // Hapus file fisik gambar paraf dari storage jika ada
@@ -161,6 +196,9 @@ class LtkController extends Controller
 
         $ltk->delete();
 
+        if ($isAdmin) {
+            return redirect()->route('admin.ltk.index')->with('success', 'LKT Berhasil dihapus (Mode Admin).');
+        }
         return redirect()->route('ltk.index')->with('success', 'LKT Berhasil dihapus.');
     }
 
@@ -169,7 +207,7 @@ class LtkController extends Controller
         $ltk = Ltk::findOrFail($id);
         $pdf = Pdf::loadView('ltk.pdf', compact('ltk'));
         $pdf->setPaper('a4', 'portrait');
-        return $pdf->download('LKT-' . $ltk->nomor_lkt . '.pdf');
+        return $pdf->download('LKT-' . $ltk->kepada . '.pdf');
     }
 
     /**
