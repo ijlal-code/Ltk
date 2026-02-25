@@ -271,102 +271,149 @@
 
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 <script>
-    // SEMUA SCRIPT DIGABUNGKAN DI DALAM SATU DOMContentLoaded AGAR AMAN
-    document.addEventListener("DOMContentLoaded", function() {
-        
-        // --- 1. SCRIPT UNTUK SIGNATURE PAD ---
-        const roles = ['auditor', 'auditee', 'penerbit']; 
-        const pads = {};
+document.addEventListener("DOMContentLoaded", function() {
 
-        roles.forEach(role => {
-            const canvas = document.getElementById('canvas-' + role);
-            if(canvas) {
-                const ratio =  Math.max(window.devicePixelRatio || 1, 1);
-                canvas.width = canvas.offsetWidth * ratio;
-                canvas.height = canvas.offsetHeight * ratio;
-                canvas.getContext("2d").scale(ratio, ratio);
+    // ==============================
+    // AUTOCOMPLETE KLAUSUL ISO
+    // ==============================
 
-                pads[role] = new SignaturePad(canvas);
-                
-                pads[role].addEventListener("endStroke", () => {
-                    document.getElementById('base64-' + role).value = pads[role].toDataURL();
-                });
+    document.querySelectorAll('.clause-input').forEach(input => {
+        let timeout = null;
+        const dropdown = input.nextElementSibling;
+        let currentFocus = -1;
+
+        // A. Saat User Mengetik
+        input.addEventListener('input', function() {
+            clearTimeout(timeout);
+            const query = this.value;
+            const standard = this.getAttribute('data-standard');
+            currentFocus = -1;
+
+            if (query.length < 1) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            timeout = setTimeout(() => {
+
+                const fetchUrl = `{{ route('clauses.search') }}?standard=${encodeURIComponent(standard)}&query=${encodeURIComponent(query)}`;
+
+                fetch(fetchUrl)
+                    .then(res => res.json())
+                    .then(data => {
+
+                        dropdown.innerHTML = '';
+
+                        if (data.length > 0) {
+
+                            data.forEach((item) => {
+
+                                const li = document.createElement('li');
+                                const a = document.createElement('a');
+
+                                a.className = 'dropdown-item text-wrap clause-item';
+                                a.href = 'javascript:void(0)';
+
+                                a.innerHTML = `<strong>${item.clause_number}</strong> - ${item.title}`;
+
+                                // Simpan data
+                                a.dataset.clause = item.clause_number;
+                                a.dataset.title = item.title;
+
+                                // CLICK / MOUSEDOWN
+                                a.addEventListener('mousedown', function(e) {
+                                    e.preventDefault();
+
+                                    // Isi FULL TEXT otomatis
+                                    input.value = this.dataset.clause + ' - ' + this.dataset.title;
+
+                                    dropdown.style.display = 'none';
+                                });
+
+                                li.appendChild(a);
+                                dropdown.appendChild(li);
+                            });
+
+                            dropdown.style.display = 'block';
+
+                        } else {
+                            dropdown.style.display = 'none';
+                        }
+
+                    })
+                    .catch(err => {
+                        console.error('Error fetching clauses:', err);
+                        dropdown.style.display = 'none';
+                    });
+
+            }, 300);
+        });
+
+        // ==============================
+        // NAVIGASI KEYBOARD
+        // ==============================
+
+        input.addEventListener('keydown', function(e) {
+
+            let items = dropdown.querySelectorAll('.clause-item');
+
+            if (dropdown.style.display === 'block' && items.length > 0) {
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    currentFocus++;
+                    addActive(items);
+
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    currentFocus--;
+                    addActive(items);
+
+                } else if (e.key === 'Enter') {
+
+                    e.preventDefault();
+
+                    if (currentFocus > -1) {
+                        input.value = items[currentFocus].dataset.clause + ' - ' + items[currentFocus].dataset.title;
+                    } else {
+                        input.value = items[0].dataset.clause + ' - ' + items[0].dataset.title;
+                    }
+
+                    dropdown.style.display = 'none';
+                }
             }
         });
 
-        window.clearPad = function(role) {
-            if(pads[role]) {
-                pads[role].clear();
-                document.getElementById('base64-' + role).value = "";
-            }
+        function addActive(items) {
+            if (!items) return false;
+            removeActive(items);
+
+            if (currentFocus >= items.length) currentFocus = 0;
+            if (currentFocus < 0) currentFocus = items.length - 1;
+
+            items[currentFocus].classList.add('bg-primary', 'text-white');
+            items[currentFocus].scrollIntoView({ block: 'nearest' });
         }
 
-        // --- 2. SCRIPT UNTUK AUTOCOMPLETE KLAUSUL ISO ---
-        document.querySelectorAll('.clause-input').forEach(input => {
-            let timeout = null;
-            const dropdown = input.nextElementSibling; // Dropdown yang tepat ada di bawah input ini
-
-            input.addEventListener('input', function() {
-                clearTimeout(timeout);
-                const query = this.value;
-                const standard = this.getAttribute('data-standard');
-
-                // Jika input kosong, sembunyikan dropdown
-                if (query.length < 1) {
-                    dropdown.style.display = 'none';
-                    return;
-                }
-
-                timeout = setTimeout(() => {
-                    // Menggunakan format URL route bawaan Laravel agar aman di server manapun
-                    const fetchUrl = `{{ route('clauses.search') }}?standard=${encodeURIComponent(standard)}&query=${encodeURIComponent(query)}`;
-                    
-                    fetch(fetchUrl)
-                        .then(res => res.json())
-                        .then(data => {
-                            dropdown.innerHTML = '';
-                            if (data.length > 0) {
-                                data.forEach(item => {
-                                    const li = document.createElement('li');
-                                    const a = document.createElement('a');
-                                    
-                                    a.className = 'dropdown-item text-wrap';
-                                    a.href = '#';
-                                    a.style.cursor = 'pointer';
-                                    // Menampilkan Nomor Klausul (Bold) - Judul Klausul
-                                    a.innerHTML = `<strong>${item.clause_number}</strong> - ${item.title}`;
-                                    
-                                    // Event saat pengguna mengeklik opsi yang muncul
-                                    a.addEventListener('click', (e) => {
-                                        e.preventDefault();
-                                        input.value = item.clause_number; // Form terisi otomatis
-                                        dropdown.style.display = 'none';  // Dropdown ditutup
-                                    });
-                                    
-                                    li.appendChild(a);
-                                    dropdown.appendChild(li);
-                                });
-                                dropdown.style.display = 'block';
-                            } else {
-                                dropdown.style.display = 'none';
-                            }
-                        }).catch(err => {
-                            console.error('Error fetching clauses:', err);
-                            dropdown.style.display = 'none';
-                        });
-                }, 300); // jeda ketik 0.3 detik sebelum mencari
+        function removeActive(items) {
+            items.forEach(item => {
+                item.classList.remove('bg-primary', 'text-white');
             });
-        });
-
-        // Event listener Global: Sembunyikan semua dropdown jika user meng-klik di area bebas
-        document.addEventListener('click', function(e) {
-            if (!e.target.classList.contains('clause-input') && !e.target.closest('.clause-dropdown')) {
-                document.querySelectorAll('.clause-dropdown').forEach(dd => {
-                    dd.style.display = 'none';
-                });
-            }
-        });
-        
+        }
     });
+
+    // ==============================
+    // TUTUP DROPDOWN JIKA KLIK LUAR
+    // ==============================
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.classList.contains('clause-input') && !e.target.closest('.clause-dropdown')) {
+            document.querySelectorAll('.clause-dropdown').forEach(dd => {
+                dd.style.display = 'none';
+            });
+        }
+    });
+
+});
 </script>
 @endsection

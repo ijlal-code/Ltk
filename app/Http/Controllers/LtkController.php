@@ -291,7 +291,11 @@ class LtkController extends Controller
         // Ambil data klausul dari database yang berelasi dengan nama standar
         $clauses = \Illuminate\Support\Facades\DB::table('clauses')
             ->join('standards', 'clauses.standard_id', '=', 'standards.id')
-            ->where('standards.name', $standardName)
+            // UBAH 'standards.name' MENJADI 'standards.code' ATAU CEK KEDUANYA
+            ->where(function($q) use ($standardName) {
+                $q->where('standards.code', $standardName)
+                  ->orWhere('standards.name', $standardName);
+            })
             ->where(function($q) use ($search) {
                 $q->where('clauses.clause_number', 'LIKE', "%{$search}%")
                   ->orWhere('clauses.title', 'LIKE', "%{$search}%");
