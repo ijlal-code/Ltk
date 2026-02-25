@@ -206,10 +206,13 @@
                                 @endif
 
                                 <small class="text-muted d-block mb-2">Update Paraf (Opsional)</small>
+                                
                                 <ul class="nav nav-pills mb-2" id="pills-tab-auditee" role="tablist">
                                     <li class="nav-item"><button class="nav-link active py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#draw-auditee" type="button">Gambar</button></li>
-                                    <li class="nav-item"><button class="nav-link py-1 px-2" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditee" type="button">Upload</button></li>
+                                    <li class="nav-item"><button class="nav-link py-1 px-2 me-1" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#upload-auditee" type="button">Upload</button></li>
+                                    <li class="nav-item"><button class="nav-link py-1 px-2 bg-success text-white" style="font-size: 0.85rem;" data-bs-toggle="pill" data-bs-target="#auto-auditee" type="button">Approve Otomatis</button></li>
                                 </ul>
+                                
                                 <div class="tab-content border rounded p-2 bg-white">
                                     <div class="tab-pane fade show active" id="draw-auditee" role="tabpanel">
                                         <canvas id="canvas-auditee" class="border rounded bg-light w-100" style="height:150px;"></canvas>
@@ -218,6 +221,14 @@
                                     </div>
                                     <div class="tab-pane fade" id="upload-auditee" role="tabpanel">
                                         <input type="file" name="paraf_auditee_file" class="form-control" accept="image/*">
+                                    </div>
+                                    <div class="tab-pane fade text-center py-4" id="auto-auditee" role="tabpanel">
+                                        <button type="button" class="btn btn-outline-success fw-bold px-4" onclick="generateApproveSignature('auditee')">
+                                            <i class="bi bi-check2-circle"></i> Beri Tulisan "APPROVED"
+                                        </button>
+                                        <p class="text-muted small mt-2">Klik tombol di atas untuk mengisi tanda tangan otomatis dengan tulisan rapi.</p>
+                                        
+                                        <img id="preview-approve-auditee" src="" class="mt-3" style="max-height: 50px; display: none; margin: 0 auto; padding: 5px;">
                                     </div>
                                 </div>
                             </div>
@@ -304,34 +315,198 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
 <script>
-    // JS Untuk Signature Pad
-    document.addEventListener("DOMContentLoaded", function() {
-        const roles = ['auditor', 'auditee', 'penerbit']; 
-        const pads = {};
+document.addEventListener("DOMContentLoaded", function() {
 
-        roles.forEach(role => {
-            const canvas = document.getElementById('canvas-' + role);
-            if(canvas) {
-                const ratio =  Math.max(window.devicePixelRatio || 1, 1);
-                canvas.width = canvas.offsetWidth * ratio;
-                canvas.height = canvas.offsetHeight * ratio;
-                canvas.getContext("2d").scale(ratio, ratio);
+    // =========================================
+    // SIGNATURE PAD WITH PREVIEW EXISTING IMAGE
+    // =========================================
 
-                pads[role] = new SignaturePad(canvas);
-                
-                pads[role].addEventListener("endStroke", () => {
-                    document.getElementById('base64-' + role).value = pads[role].toDataURL();
-                });
+    const roles = ['auditor', 'auditee', 'penerbit']; 
+    const pads = {};
+
+    const existingSignatures = {
+        auditor: "{!! $ltk->paraf_auditor ? asset('storage/' . $ltk->paraf_auditor) : '' !!}",
+        auditee: "{!! $ltk->paraf_auditee ? asset('storage/' . $ltk->paraf_auditee) : '' !!}",
+        penerbit: "{!! $ltk->paraf_penerbit ? asset('storage/' . $ltk->paraf_penerbit) : '' !!}"
+    };
+
+    roles.forEach(role => {
+
+        const canvas = document.getElementById('canvas-' + role);
+        const hiddenInput = document.getElementById('base64-' + role);
+
+        if(canvas) {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext("2d").scale(ratio, ratio);
+
+            pads[role] = new SignaturePad(canvas);
+
+            if (existingSignatures[role]) {
+                pads[role].fromDataURL(existingSignatures[role]);
+            }
+
+            pads[role].addEventListener("endStroke", () => {
+                hiddenInput.value = pads[role].toDataURL();
+            });
+        }
+    });
+
+    window.clearPad = function(role) {
+        if(pads[role]) {
+            pads[role].clear();
+            document.getElementById('base64-' + role).value = "";
+        }
+    }
+
+    // =========================================
+    // AUTO GENERATE "APPROVED" STAMP (TANPA BORDER)
+    // =========================================
+    window.generateApproveSignature = function(role) {
+        // Buat canvas sementara untuk menggambar stempel
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 300;
+        tempCanvas.height = 100;
+        const ctx = tempCanvas.getContext('2d');
+        
+        // Atur gaya tulisan agar rapi, tebal, dan warna hijau (Tanpa Italic)
+        ctx.fillStyle = "#28a745"; 
+        ctx.font = "bold 48px 'Segoe UI', Tahoma, Arial, sans-serif"; 
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        
+        // Garis pinggir/kotak (strokeRect) telah dihapus sehingga tampil bersih.
+        
+        // Tulis teks (posisi Y disesuaikan sedikit ke bawah agar persis di tengah vertikal)
+        ctx.fillText("APPROVED", tempCanvas.width / 2, tempCanvas.height / 2 + 4);
+        
+        // Ekstrak jadi base64 image
+        const base64 = tempCanvas.toDataURL("image/png");
+        
+        // Masukkan nilainya ke input hidden form
+        document.getElementById('base64-' + role).value = base64;
+        
+        // Tampilkan hasil gambarnya di layar user
+        const previewImg = document.getElementById('preview-approve-' + role);
+        if(previewImg) {
+            previewImg.src = base64;
+            previewImg.style.display = 'block';
+        }
+
+        // Hapus coretan di tab gambar jika sebelumnya user sempat mencoret
+        if(pads[role]) {
+            pads[role].clear(); 
+        }
+    }
+
+    // =========================================
+    // AUTOCOMPLETE ISO FULL TEXT (EDIT PAGE)
+    // =========================================
+
+    document.querySelectorAll('.clause-input').forEach(input => {
+        let timeout = null;
+        const dropdown = input.nextElementSibling;
+        let currentFocus = -1;
+
+        input.addEventListener('input', function() {
+            clearTimeout(timeout);
+            const query = this.value;
+            const standard = this.getAttribute('data-standard');
+            currentFocus = -1;
+
+            if (query.length < 1) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            timeout = setTimeout(() => {
+                const fetchUrl = `{{ route('clauses.search') }}?standard=${encodeURIComponent(standard)}&query=${encodeURIComponent(query)}`;
+
+                fetch(fetchUrl)
+                    .then(res => res.json())
+                    .then(data => {
+                        dropdown.innerHTML = '';
+                        if (data.length > 0) {
+                            data.forEach(item => {
+                                const li = document.createElement('li');
+                                const a = document.createElement('a');
+
+                                a.className = 'dropdown-item text-wrap clause-item';
+                                a.href = 'javascript:void(0)';
+
+                                a.innerHTML = `<strong>${item.clause_number}</strong> - ${item.title}`;
+                                a.dataset.clause = item.clause_number;
+                                a.dataset.title = item.title;
+
+                                a.addEventListener('mousedown', function(e) {
+                                    e.preventDefault();
+                                    input.value = this.dataset.clause + ' - ' + this.dataset.title;
+                                    dropdown.style.display = 'none';
+                                });
+
+                                li.appendChild(a);
+                                dropdown.appendChild(li);
+                            });
+                            dropdown.style.display = 'block';
+                        } else {
+                            dropdown.style.display = 'none';
+                        }
+                    }).catch(() => {
+                        dropdown.style.display = 'none';
+                    });
+            }, 300);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            let items = dropdown.querySelectorAll('.clause-item');
+
+            if (dropdown.style.display === 'block' && items.length > 0) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    currentFocus++;
+                    addActive(items);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    currentFocus--;
+                    addActive(items);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (currentFocus > -1) {
+                        input.value = items[currentFocus].dataset.clause + ' - ' + items[currentFocus].dataset.title;
+                    } else {
+                        input.value = items[0].dataset.clause + ' - ' + items[0].dataset.title;
+                    }
+                    dropdown.style.display = 'none';
+                }
             }
         });
 
-        window.clearPad = function(role) {
-            if(pads[role]) {
-                pads[role].clear();
-                document.getElementById('base64-' + role).value = "";
-            }
+        function addActive(items) {
+            removeActive(items);
+            if (currentFocus >= items.length) currentFocus = 0;
+            if (currentFocus < 0) currentFocus = items.length - 1;
+            items[currentFocus].classList.add('bg-primary','text-white');
+            items[currentFocus].scrollIntoView({ block: 'nearest' });
+        }
+
+        function removeActive(items) {
+            items.forEach(item => {
+                item.classList.remove('bg-primary','text-white');
+            });
         }
     });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.classList.contains('clause-input') && !e.target.closest('.clause-dropdown')) {
+            document.querySelectorAll('.clause-dropdown').forEach(dd => {
+                dd.style.display = 'none';
+            });
+        }
+    });
+
+});
 </script>
 @endsection
