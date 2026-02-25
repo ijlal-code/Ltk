@@ -109,37 +109,45 @@
 
                 <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">III. Referensi (Klausul/Elemen)</h6>
                 <div class="row g-3">
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 9001:2015</label>
-                        <input type="text" name="iso_9001_klausul" class="form-control form-control-sm">
+                        <input type="text" name="iso_9001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 9001:2015" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 14001:2015</label>
-                        <input type="text" name="iso_14001_klausul" class="form-control form-control-sm">
+                        <input type="text" name="iso_14001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 14001:2015" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">SMK3 Elemen</label>
-                        <input type="text" name="smk3_elemen" class="form-control form-control-sm">
+                        <input type="text" name="smk3_elemen" class="form-control form-control-sm clause-input" data-standard="SMK3" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 45001:2018</label>
-                        <input type="text" name="iso_45001_klausul" class="form-control form-control-sm">
+                        <input type="text" name="iso_45001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 45001:2018" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">LAB 17025:2017</label>
-                        <input type="text" name="lab_17025_klausul" class="form-control form-control-sm">
+                        <input type="text" name="lab_17025_klausul" class="form-control form-control-sm clause-input" data-standard="LAB 17025:2017" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 50001:2018</label>
-                        <input type="text" name="iso_50001_klausul" class="form-control form-control-sm">
+                        <input type="text" name="iso_50001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 50001:2018" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">SMKP Minerba</label>
-                        <input type="text" name="smkp_minerba_elemen" class="form-control form-control-sm">
+                        <input type="text" name="smkp_minerba_elemen" class="form-control form-control-sm clause-input" data-standard="SMKP Minerba" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 37001:2016</label>
-                        <input type="text" name="iso_37001_elemen" class="form-control form-control-sm">
+                        <input type="text" name="iso_37001_elemen" class="form-control form-control-sm clause-input" data-standard="ISO 37001:2016" autocomplete="off">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
                 </div>
 
@@ -263,8 +271,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 <script>
-    // JS Untuk Signature Pad
+    // SEMUA SCRIPT DIGABUNGKAN DI DALAM SATU DOMContentLoaded AGAR AMAN
     document.addEventListener("DOMContentLoaded", function() {
+        
+        // --- 1. SCRIPT UNTUK SIGNATURE PAD ---
         const roles = ['auditor', 'auditee', 'penerbit']; 
         const pads = {};
 
@@ -290,6 +300,73 @@
                 document.getElementById('base64-' + role).value = "";
             }
         }
+
+        // --- 2. SCRIPT UNTUK AUTOCOMPLETE KLAUSUL ISO ---
+        document.querySelectorAll('.clause-input').forEach(input => {
+            let timeout = null;
+            const dropdown = input.nextElementSibling; // Dropdown yang tepat ada di bawah input ini
+
+            input.addEventListener('input', function() {
+                clearTimeout(timeout);
+                const query = this.value;
+                const standard = this.getAttribute('data-standard');
+
+                // Jika input kosong, sembunyikan dropdown
+                if (query.length < 1) {
+                    dropdown.style.display = 'none';
+                    return;
+                }
+
+                timeout = setTimeout(() => {
+                    // Menggunakan format URL route bawaan Laravel agar aman di server manapun
+                    const fetchUrl = `{{ route('clauses.search') }}?standard=${encodeURIComponent(standard)}&query=${encodeURIComponent(query)}`;
+                    
+                    fetch(fetchUrl)
+                        .then(res => res.json())
+                        .then(data => {
+                            dropdown.innerHTML = '';
+                            if (data.length > 0) {
+                                data.forEach(item => {
+                                    const li = document.createElement('li');
+                                    const a = document.createElement('a');
+                                    
+                                    a.className = 'dropdown-item text-wrap';
+                                    a.href = '#';
+                                    a.style.cursor = 'pointer';
+                                    // Menampilkan Nomor Klausul (Bold) - Judul Klausul
+                                    a.innerHTML = `<strong>${item.clause_number}</strong> - ${item.title}`;
+                                    
+                                    // Event saat pengguna mengeklik opsi yang muncul
+                                    a.addEventListener('click', (e) => {
+                                        e.preventDefault();
+                                        input.value = item.clause_number; // Form terisi otomatis
+                                        dropdown.style.display = 'none';  // Dropdown ditutup
+                                    });
+                                    
+                                    li.appendChild(a);
+                                    dropdown.appendChild(li);
+                                });
+                                dropdown.style.display = 'block';
+                            } else {
+                                dropdown.style.display = 'none';
+                            }
+                        }).catch(err => {
+                            console.error('Error fetching clauses:', err);
+                            dropdown.style.display = 'none';
+                        });
+                }, 300); // jeda ketik 0.3 detik sebelum mencari
+            });
+        });
+
+        // Event listener Global: Sembunyikan semua dropdown jika user meng-klik di area bebas
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('clause-input') && !e.target.closest('.clause-dropdown')) {
+                document.querySelectorAll('.clause-dropdown').forEach(dd => {
+                    dd.style.display = 'none';
+                });
+            }
+        });
+        
     });
 </script>
 @endsection

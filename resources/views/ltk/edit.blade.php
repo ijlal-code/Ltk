@@ -128,37 +128,45 @@
 
                 <h6 class="text-primary border-bottom pb-2 mb-3 mt-4">III. Referensi (Klausul/Elemen)</h6>
                 <div class="row g-3">
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 9001:2015</label>
-                        <input type="text" name="iso_9001_klausul" class="form-control form-control-sm" value="{{ old('iso_9001_klausul', $ltk->iso_9001_klausul) }}">
+                        <input type="text" name="iso_9001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 9001:2015" autocomplete="off" value="{{ old('iso_9001_klausul', $ltk->iso_9001_klausul) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 14001:2015</label>
-                        <input type="text" name="iso_14001_klausul" class="form-control form-control-sm" value="{{ old('iso_14001_klausul', $ltk->iso_14001_klausul) }}">
+                        <input type="text" name="iso_14001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 14001:2015" autocomplete="off" value="{{ old('iso_14001_klausul', $ltk->iso_14001_klausul) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">SMK3 Elemen</label>
-                        <input type="text" name="smk3_elemen" class="form-control form-control-sm" value="{{ old('smk3_elemen', $ltk->smk3_elemen) }}">
+                        <input type="text" name="smk3_elemen" class="form-control form-control-sm clause-input" data-standard="SMK3" autocomplete="off" value="{{ old('smk3_elemen', $ltk->smk3_elemen) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 45001:2018</label>
-                        <input type="text" name="iso_45001_klausul" class="form-control form-control-sm" value="{{ old('iso_45001_klausul', $ltk->iso_45001_klausul) }}">
+                        <input type="text" name="iso_45001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 45001:2018" autocomplete="off" value="{{ old('iso_45001_klausul', $ltk->iso_45001_klausul) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">LAB 17025:2017</label>
-                        <input type="text" name="lab_17025_klausul" class="form-control form-control-sm" value="{{ old('lab_17025_klausul', $ltk->lab_17025_klausul) }}">
+                        <input type="text" name="lab_17025_klausul" class="form-control form-control-sm clause-input" data-standard="LAB 17025:2017" autocomplete="off" value="{{ old('lab_17025_klausul', $ltk->lab_17025_klausul) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 50001:2018</label>
-                        <input type="text" name="iso_50001_klausul" class="form-control form-control-sm" value="{{ old('iso_50001_klausul', $ltk->iso_50001_klausul) }}">
+                        <input type="text" name="iso_50001_klausul" class="form-control form-control-sm clause-input" data-standard="ISO 50001:2018" autocomplete="off" value="{{ old('iso_50001_klausul', $ltk->iso_50001_klausul) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">SMKP Minerba</label>
-                        <input type="text" name="smkp_minerba_elemen" class="form-control form-control-sm" value="{{ old('smkp_minerba_elemen', $ltk->smkp_minerba_elemen) }}">
+                        <input type="text" name="smkp_minerba_elemen" class="form-control form-control-sm clause-input" data-standard="SMKP Minerba" autocomplete="off" value="{{ old('smkp_minerba_elemen', $ltk->smkp_minerba_elemen) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 position-relative">
                         <label class="form-label small">ISO 37001:2016</label>
-                        <input type="text" name="iso_37001_elemen" class="form-control form-control-sm" value="{{ old('iso_37001_elemen', $ltk->iso_37001_elemen) }}">
+                        <input type="text" name="iso_37001_elemen" class="form-control form-control-sm clause-input" data-standard="ISO 37001:2016" autocomplete="off" value="{{ old('iso_37001_elemen', $ltk->iso_37001_elemen) }}">
+                        <ul class="dropdown-menu w-100 shadow-sm clause-dropdown" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 1050; margin-top: 2px;"></ul>
                     </div>
                 </div>
 

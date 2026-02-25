@@ -275,4 +275,31 @@ class LtkController extends Controller
         // Jika tidak ada update baik dari file upload maupun canvas, biarkan path lama
         return $existingPath;
     }
+
+    /**
+     * Fitur Live Search / Autocomplete untuk Klausul ISO
+     */
+    public function searchClauses(Request $request)
+    {
+        $standardName = $request->query('standard');
+        $search = $request->query('query');
+
+        if (!$standardName || !$search) {
+            return response()->json([]);
+        }
+
+        // Ambil data klausul dari database yang berelasi dengan nama standar
+        $clauses = \Illuminate\Support\Facades\DB::table('clauses')
+            ->join('standards', 'clauses.standard_id', '=', 'standards.id')
+            ->where('standards.name', $standardName)
+            ->where(function($q) use ($search) {
+                $q->where('clauses.clause_number', 'LIKE', "%{$search}%")
+                  ->orWhere('clauses.title', 'LIKE', "%{$search}%");
+            })
+            ->select('clauses.clause_number', 'clauses.title')
+            ->limit(15)
+            ->get();
+
+        return response()->json($clauses);
+    }
 }
